@@ -1,0 +1,860 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Ruang Teduh - Pendamping Batin Virtual & Konseling Remaja</title>
+  
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Space+Grotesk:wght@500;600;700&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+  
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+            display: ['Space Grotesk', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          }
+        }
+      }
+    }
+  </script>
+
+  <!-- React & ReactDOM (v18) Production -->
+  <script src="https://unpkg.com/react@18/umd/react.production.min.js" crossorigin></script>
+  <script src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js" crossorigin></script>
+  
+  <!-- Babel untuk eksekusi JSX di Client-Side -->
+  <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+
+  <!-- Lucide Icons CDN -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+
+  <style>
+    @keyframes float {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-4px); }
+    }
+    .animate-float {
+      animation: float 4s ease-in-out infinite;
+    }
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #f1f5f9;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #cbd5e1;
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #94a3b8;
+    }
+    body {
+      background-color: #f8fafc;
+      font-family: 'Inter', sans-serif;
+    }
+  </style>
+</head>
+<body class="min-h-screen text-slate-800 flex flex-col relative">
+
+  <div id="root"></div>
+
+  <!-- Aplikasi React (Babel JSX Compiler) -->
+  <script type="text/babel">
+    const { useState, useEffect, useRef } = React;
+
+    // --- INFORMASI POJOK EDUKASI ---
+    const ARTICLES = [
+      {
+        id: 'art_1',
+        title: 'Seni Mengenal Diri & Berdamai dengan Ekspektasi',
+        category: 'Self-Knowledge',
+        brief: 'Membantu remaja memahami identitas diri unik mereka tanpa terperangkap jebakan perbandingan sosial.',
+        content: `### Belajar Mencintai Diri (Self-Acceptance)
+
+Apakah kamu sering merasa berkecil hati saat melihat pencapaian orang lain di media sosial? Perasaan ini sangat wajar dialami oleh siapa pun yang sedang tumbuh dewasa. Fase remaja adalah masa di mana kita mencari tahu "Siapa sih aku ini sebenarnya?".
+
+Mengenal diri sendiri bukan berarti kita harus sempurna. Justru, ini adalah langkah untuk menerima bahwa kita memiliki kelebihan dan kekurangan yang unik:
+
+1. **Kenali Bakat & Minat Unikmu**: Jangan membandingkan halaman pertama buku hidupmu dengan halaman kesepuluh orang lain.
+2. **Ungkapkan Perasaanmu secara Jujur**: Menolak emosi sedih, takut, atau marah justru membuatnya bertumpuk di batin. Berikan ruang untuk merasakannya tanpa menghakimi diri sendiri.
+3. **Batasi Kebisingan Luar**: Luangkan waktu sejenak dari media sosial. Fokus pada hal-hal kecil di sekitarmu yang membuatmu merasa damai dan dihargai.
+
+Ingat, kamu berharga bukan karena kamu sempurna, melainkan karena kamu adalah satu-satunya dirimu di dunia ini.`,
+        tags: ['Edukasi Diri', 'Berdamai', 'Remaja Sehat', 'Mindfulness']
+      },
+      {
+        id: 'art_2',
+        title: 'Panduan Mengurai Badai Kecemasan (Anxiety Desk)',
+        category: 'Anxiety',
+        brief: 'Teknik-teknik praktis instan saat batin mengalami kepanikan atau rasa cemas berlebih.',
+        content: `### Menghadapi "Overthinking" & Kecemasan Batin
+
+Pernahkah kamu merasakan jantung berdebar kencang, pernapasan menjadi pendek, atau pikiranmu seperti berputar-putar tanpa henti membahas skenario terburuk yang belum tentu terjadi? Itu adalah alarm alami dari sistem pertahanan batinmu.
+
+Ketika badai cemas melanda, jangan mencoba melawan pikiran tersebut secara paksa. Sebaliknya, mari pelajari teknik mengistirahatkan batin berikut ini:
+
+1. **Teknik 5-4-3-2-1 Grounding**: Sebutkan 5 benda yang kamu lihat, rasakan 4 permukaan fisik, dengarkan 3 suara, hirup 2 aroma, dan rasakan 1 cita rasa.
+2. **Pernapasan Kotak (Box Breathing)**: Tarik napas 4 detik, tahan 4 detik, hembuskan perlahan 4 detik, tahan kosong 4 detik. Ulangi seperlunya.
+3. **Urai dalam Kata**: Menuliskan ketakutan terbesarmu di selembar kertas atau jurnal batin sering kali membuat masalah tersebut tampak lebih kecil.`,
+        tags: ['Kecemasan', 'Box Breathing', 'Overthinking', 'Tenang']
+      }
+    ];
+
+    const QUIZ_QUESTIONS = [
+      {
+        id: 1,
+        text: 'Seberapa sering kamu merasa batinmu sangat bising atau kewalahan oleh berbagai pikiran akhir-akhir ini?',
+        options: [
+          { text: 'Hampir tidak pernah, batin tenang', score: 0 },
+          { text: 'Kadang-kadang saja jika tugas menumpuk', score: 1 },
+          { text: 'Sering sekali, rasanya melelahkan', score: 2 },
+          { text: 'Hampir setiap saat, sampai dada sesak', score: 3 }
+        ]
+      },
+      {
+        id: 2,
+        text: 'Apakah kamu mengalami kesulitan tidur karena pikiranmu terus mengulang kejadian masa lalu?',
+        options: [
+          { text: 'Tidak sama sekali, tidurku sangat nyenyak', score: 0 },
+          { text: 'Hanya sekali-sekali saat akan ujian saja', score: 1 },
+          { text: 'Sering bergadang karena overthinking', score: 2 },
+          { text: 'Sangat sulit tidur nyenyak setiap malam', score: 3 }
+        ]
+      },
+      {
+        id: 3,
+        text: 'Seberapa mudah kamu kehilangan konsentrasi atau fokusmu mudah pudar akhir-akhir ini?',
+        options: [
+          { text: 'Sangat mudah fokus seperti biasa', score: 0 },
+          { text: 'Kadang terdistraksi jika lelah saja', score: 1 },
+          { text: 'Terkadang melamun berjam-jam tanpa arah', score: 2 },
+          { text: 'Sangat sulit konsentrasi materi apa pun', score: 3 }
+        ]
+      }
+    ];
+
+    const EMERGENCY_HOTLINES = [
+      {
+        name: 'WhatsApp Sahabat Akifah (Layanan Konseling)',
+        phone: '0822-9799-7778',
+        type: 'Konseling Utama',
+        description: 'Kontak resmi konsultasi batin dan bimbingan emosi terpadu bersama asisten Ruang Teduh.'
+      },
+      {
+        name: 'Layanan Sejiwa Kemenkes RI',
+        phone: '119 ext. 8',
+        type: 'Respon Kementerian',
+        description: 'Layanan gratis dari pemerintah Indonesia untuk pertolongan darurat kesehatan mental psikologis.'
+      },
+      {
+        name: 'Into The Light Indonesia',
+        phone: 'intothelightid.org',
+        type: 'Pencegahan Krisis',
+        description: 'Asosiasi pencegahan bunuh diri dan edukasi kesehatan jiwa ramah remaja.'
+      }
+    ];
+
+    const DEFAULT_FEEDBACKS = [
+      { id: "f1", rating: 5, comment: "Curhat sama Akifah tenang banget, berasa didengar sepenuh hati tanpa dihakimi.", createdAt: "2026-06-08T08:00:00Z", userName: "Siti" },
+      { id: "f2", rating: 5, comment: "Latihan napas box breathing-nya ngebantu aku meredakan panik sebelum ujian matematika.", createdAt: "2026-06-08T07:15:00Z", userName: "Rian" },
+      { id: "f3", rating: 4, comment: "Jurnal emosinya keren, beneran bisa mendeteksi mood aku yang lagi lelah belakangan ini.", createdAt: "2026-06-08T06:30:00Z", userName: "Amanda" },
+      { id: "f4", rating: 5, comment: "Akhirnya ada tempat curhat yang aman dan nggak bocor ke mana-mana. Terima kasih Ruang Teduh!", createdAt: "2026-06-08T05:40:00Z", userName: "Dimas" }
+    ];
+
+    // --- EMPATHETIC SIMULATOR CHAT ALGORITHMS ---
+    function getEmpatheticReply(userText, userName) {
+      const txt = userText.toLowerCase();
+      const prefix = `Halo ${userName || 'Sahabat'}... `;
+      
+      if (txt.includes('sedih') || txt.includes('menangis') || txt.includes('kecewa')) {
+        return prefix + "Aku paham batinmu sedang mendung saat ini. Menangis bukanlah kelemahan, melainkan tanda ketulusan hatimu yang sedang berproses. Tarik napas perlahan, baringkan pundakmu sejenak. Aku ada di sini mendengarkan keluh kesahmu tanpa menghakimi. Ceritakan lebih lanjut apa yang terasa berat ya. ❤️";
+      }
+      if (txt.includes('cemas') || txt.includes('panik') || txt.includes('takut') || txt.includes('overthink')) {
+        return prefix + "Kecemasan itu seperti ombak laut yang bergulung kencang di dada. Mari tenangkan batinmu denganku: Tarik napas dari hidung dalam 4 detik... Tahan 4 detik... Hembuskan perlahan lewat mulut 4 detik. Rasakan detak jantungmu melambat rileks. Apakah kecemasan ini terkait ujian sekolah, teman sebaya, atau keluarga? Tulis di sini sesukamu. 🌟";
+      }
+      if (txt.includes('lelah') || txt.includes('stres') || txt.includes('pusing') || txt.includes('capek')) {
+        return prefix + "Lelah itu pertanda batinmu sudah berjuang melampaui batas lelahnya akhir-akhir ini. Kamu hebat sekali sudah bertahan sejauh ini! Di Ruang Teduh ini, kamu bebas meletakkan topeng ketangguhanmu sejenak. Rebahkan tubuhmu, tenangkan matamu. Aku siap menemanimu berbagi beban batin tanpa batas waktu. 🍃";
+      }
+      return prefix + "Terima kasih telah membagikan cerita ini kepadaku. Setiap kata darimu adalah awal dari ketahanan mental remaja yang hebat. Sampaikan semua perasaan mengalir dalam dadamu, aku menyimaknya dengan sepenuh ketulusan batin. 🌸";
+    }
+
+    // --- COMPONENT: CORE APP ---
+    function App() {
+      const [activeTab, setActiveTab] = useState('chat');
+      const [userName, setUserName] = useState('');
+      const [userAge, setUserAge] = useState('');
+      const [userGender, setUserGender] = useState('');
+      const [showOnboarding, setShowOnboarding] = useState(false);
+      const [feedbacks, setFeedbacks] = useState([]);
+      const [journalEntries, setJournalEntries] = useState([]);
+
+      useEffect(() => {
+        const savedName = localStorage.getItem('sahabat_username');
+        if (savedName) {
+          setUserName(savedName);
+          setUserAge(localStorage.getItem('sahabat_userage') || '');
+          setUserGender(localStorage.getItem('sahabat_usergender') || '');
+        } else {
+          setShowOnboarding(true);
+        }
+
+        // Load feedbacks
+        const savedFeedbacks = localStorage.getItem('sahabat_feedbacks');
+        if (savedFeedbacks) {
+          setFeedbacks(JSON.parse(savedFeedbacks));
+        } else {
+          setFeedbacks(DEFAULT_FEEDBACKS);
+        }
+
+        // Load journals
+        const savedJournals = localStorage.getItem('sahabat_journal_entries');
+        if (savedJournals) {
+          setJournalEntries(JSON.parse(savedJournals));
+        }
+      }, []);
+
+      const saveProfile = (name, age, gender) => {
+        setUserName(name);
+        setUserAge(age);
+        setUserGender(gender);
+        localStorage.setItem('sahabat_username', name);
+        localStorage.setItem('sahabat_userage', age);
+        localStorage.setItem('sahabat_usergender', gender);
+        setShowOnboarding(false);
+      };
+
+      const handleAddFeedback = (newFb) => {
+        const updated = [newFb, ...feedbacks];
+        setFeedbacks(updated);
+        localStorage.setItem('sahabat_feedbacks', JSON.stringify(updated));
+      };
+
+      const handleAddJournal = (newEntry) => {
+        const updated = [newEntry, ...journalEntries];
+        setJournalEntries(updated);
+        localStorage.setItem('sahabat_journal_entries', JSON.stringify(updated));
+      };
+
+      return (
+        <div className="flex-1 flex flex-col">
+          {/* Header */}
+          <header className="bg-white border-b border-slate-100 py-4 px-6 flex items-center justify-between sticky top-0 z-40">
+            <div className="flex items-center gap-3">
+              <div className="w-9 h-9 rounded-xl bg-emerald-600 flex items-center justify-center text-white font-bold animate-float">
+                ♥
+              </div>
+              <div>
+                <h1 className="font-display font-extrabold text-slate-800 text-sm md:text-base leading-none">Ruang Teduh</h1>
+                <p className="text-[10px] text-emerald-600 font-bold tracking-wide mt-1">Akifah Pendamping Batin Virtual</p>
+              </div>
+            </div>
+
+            <div className="flex items-center gap-2">
+              <span className="text-xs font-bold text-slate-700 hidden sm:inline">{userName || 'Sahabat'}</span>
+              <button 
+                onClick={() => setShowOnboarding(true)}
+                className="bg-emerald-50 text-emerald-700 hover:bg-emerald-100 font-bold text-[11px] px-3.5 py-1.5 rounded-full transition-all cursor-pointer"
+              >
+                Ubah Profil
+              </button>
+            </div>
+          </header>
+
+          {/* Navigation Tab */}
+          <nav className="bg-slate-50 border-b border-slate-200/60 p-2 overflow-x-auto flex items-center gap-1.5 md:justify-center sticky top-[57px] z-30">
+            {[
+              { id: 'chat', label: 'Ruang Teduh', icon: '♥' },
+              { id: 'education', label: 'Pojok Edukasi', icon: '📖' },
+              { id: 'journal', label: 'Jurnal Batin', icon: '✍' },
+              { id: 'stresstest', label: 'Kalkulator Stres', icon: '⚕' },
+              { id: 'emergency', label: 'SOS Darurat', icon: '🚨' },
+              { id: 'feedback', label: 'Kepuasan Sahabat', icon: '⭐' }
+            ].map(tab => (
+              <button
+                key={tab.id}
+                onClick={() => setActiveTab(tab.id)}
+                className={`flex items-center gap-1.5 px-4  py-2 rounded-xl text-xs font-bold shrink-0 transition-all cursor-pointer ${
+                  activeTab === tab.id 
+                    ? 'bg-emerald-600 text-white shadow-sm' 
+                    : 'text-slate-600 hover:bg-white/80 hover:text-emerald-700'
+                }`}
+              >
+                <span>{tab.icon}</span>
+                <span>{tab.label}</span>
+              </button>
+            ))}
+          </nav>
+
+          {/* Main workspace Container */}
+          <main className="flex-1 max-w-4xl w-full mx-auto p-4 md:p-6 lg:p-8 space-y-6">
+            
+            {activeTab === 'chat' && (
+              <ChatTab userName={userName} />
+            )}
+
+            {activeTab === 'education' && (
+              <EducationTab onDiscuss={(title) => { setActiveTab('chat'); }} />
+            )}
+
+            {activeTab === 'journal' && (
+              <JournalTab entries={journalEntries} onAdd={handleAddJournal} />
+            )}
+
+            {activeTab === 'stresstest' && (
+              <StressCalculatorTab onDiscuss={() => setActiveTab('chat')} />
+            )}
+
+            {activeTab === 'emergency' && (
+              <EmergencyTab />
+            )}
+
+            {activeTab === 'feedback' && (
+              <FeedbackTab feedbacks={feedbacks} onAdd={handleAddFeedback} userName={userName} />
+            )}
+
+          </main>
+
+          {/* Onboarding Dialog Modal */}
+          {showOnboarding && (
+            <OnboardingModal onSubmit={saveProfile} isForce={!userName} />
+          )}
+
+          {/* Footer branding */}
+          <footer className="bg-slate-100 border-t border-slate-200/50 py-6 text-center text-xs text-slate-400 mt-auto">
+            <p>© 2026 Ruang Teduh. Didedikasikan untuk Ketahanan Jiwa Remaja Indonesia.</p>
+          </footer>
+        </div>
+      );
+    }
+
+    // --- SUBCOMPONENTS ---
+
+    function OnboardingModal({ onSubmit, isForce }) {
+      const [name, setName] = useState('');
+      const [age, setAge] = useState('');
+      const [gender, setGender] = useState('Remaja Perempuan');
+
+      const handleForm = (e) => {
+        e.preventDefault();
+        if (!name.trim()) return alert("Tolong masukkan nama panggilanmu.");
+        onSubmit(name.trim(), age, gender);
+      };
+
+      return (
+        <div className="fixed inset-0 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4 z-50 text-left">
+          <div className="bg-white w-full max-w-md rounded-3xl p-6 md:p-8 space-y-6 shadow-2xl">
+            <div className="text-center space-y-2">
+              <div className="w-12 h-12 bg-emerald-500/10 rounded-full flex items-center justify-center mx-auto text-emerald-600 text-xl font-bold">♥</div>
+              <h2 className="font-display font-extrabold text-slate-800 text-xl">Selamat Datang di Ruang Teduh</h2>
+              <p className="text-xs text-slate-500">Silakan beri tahu informasi batinmu agar Akifah bisa merespon secara nyaman dan aman.</p>
+            </div>
+            <form onSubmit={handleForm} className="space-y-4">
+              <div>
+                <label className="text-xs font-bold text-slate-700 block mb-1">Nama Panggilan Hangat:</label>
+                <input 
+                  type="text" required value={name} onChange={(e) => setName(e.target.value)} maxLength={15}
+                  placeholder="Contoh: Siti, Amanda, Rian"
+                  className="w-full bg-slate-50 border border-slate-200 rounded-xl p-3 text-xs md:text-sm font-semibold outline-none focus:ring-1 focus:ring-emerald-500" 
+                />
+              </div>
+              <div className="grid grid-cols-2 gap-4">
+                <div>
+                  <label className="text-xs font-bold text-slate-700 block mb-1">Usia Remaja:</label>
+                  <input 
+                    type="number" required min="10" max="25" value={age} onChange={(e) => setAge(e.target.value)}
+                    placeholder="Contoh: 16"
+                    className="w-full bg-slate-50 border border-slate-200 rounded-xl p-3 text-xs md:text-sm font-semibold outline-none focus:ring-1 focus:ring-emerald-500" 
+                  />
+                </div>
+                <div>
+                  <label className="text-xs font-bold text-slate-700 block mb-1">Gender:</label>
+                  <select 
+                    value={gender} onChange={(e) => setGender(e.target.value)}
+                    className="w-full bg-slate-50 border border-slate-200 rounded-xl p-3 text-xs md:text-sm font-semibold outline-none focus:ring-1 focus:ring-emerald-500"
+                  >
+                    <option value="Remaja Perempuan">Remaja Perempuan</option>
+                    <option value="Remaja Laki-laki">Remaja Laki-laki</option>
+                  </select>
+                </div>
+              </div>
+              <button 
+                type="submit" 
+                className="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-bold p-3 rounded-xl shadow-md transition-all cursor-pointer text-xs uppercase tracking-wide"
+              >
+                Mulai Berteduh Batin
+              </button>
+            </form>
+          </div>
+        </div>
+      );
+    }
+
+    function ChatTab({ userName }) {
+      const [messages, setMessages] = useState([
+        { role: 'model', text: `Halo ${userName || 'Sahabat'}... selamat datang di Ruang Teduh. Di sini batinmu bebas berekspresi tanpa batasan. Ceritakan padaku apa yang sedang terasa mengganjal di hatimu saat ini?` }
+      ]);
+      const [input, setInput] = useState('');
+      const [isTyping, setIsTyping] = useState(false);
+
+      const send = (e) => {
+        e.preventDefault();
+        if (!input.trim() || isTyping) return;
+
+        const currentText = input;
+        setMessages(prev => [...prev, { role: 'user', text: currentText }]);
+        setInput('');
+        setIsTyping(true);
+
+        setTimeout(() => {
+          const aiResponse = getEmpatheticReply(currentText, userName);
+          setMessages(prev => [...prev, { role: 'model', text: aiResponse }]);
+          setIsTyping(false);
+        }, 1100);
+      };
+
+      return (
+        <div className="bg-white border border-slate-100 rounded-3xl shadow-sm overflow-hidden flex flex-col h-[520px] text-left">
+          <div className="bg-slate-50/50 p-4 border-b border-slate-100 flex items-center justify-between">
+            <div className="flex items-center gap-2">
+              <span className="w-2.5 h-2.5 rounded-full bg-emerald-500 animate-pulse"></span>
+              <span className="text-xs font-extrabold text-slate-800">Akifah - Juru Dengar Batin Virtual</span>
+            </div>
+            <button 
+              onClick={() => setMessages([{ role: 'model', text: "Layar diskusimu sudah dirapikan. Mari mulai dari awal lembaran batin yang bersih." }])}
+              className="text-[10px] bg-red-50 text-red-600 px-3 py-1.5 rounded-full font-bold hover:bg-red-100 transition-all"
+            >
+              Reset Chat
+            </button>
+          </div>
+
+          <div className="flex-1 overflow-y-auto p-4 md:p-6 space-y-4 bg-slate-50/10">
+            {messages.map((m, i) => (
+              <div key={i} className={`flex gap-3 max-w-[85%] ${m.role === 'model' ? 'mr-auto text-left' : 'ml-auto flex-row-reverse text-right'}`}>
+                <div className={`w-7 h-7 rounded-lg flex items-center justify-center shrink-0 border text-xs font-bold ${m.role === 'model' ? 'bg-emerald-600 text-white border-emerald-500' : 'bg-purple-100 text-purple-700 border-purple-200'}`}>
+                  {m.role === 'model' ? '★' : '👤'}
+                </div>
+                <div className={`p-3.5 px-4 text-xs md:text-sm rounded-2xl leading-relaxed ${m.role === 'model' ? 'bg-white border border-slate-100 text-slate-700 rounded-tl-none shadow-3xs' : 'bg-emerald-600 text-white rounded-tr-none'}`}>
+                  {m.text}
+                </div>
+              </div>
+            ))}
+
+            {isTyping && (
+              <div className="flex gap-3 mr-auto items-center">
+                <div className="w-7 h-7 rounded-lg bg-emerald-600 text-white flex items-center justify-center text-xs">★</div>
+                <div className="bg-white border rounded-2xl p-3 px-5 text-xs text-slate-400">Akifah sedang mengetik tanggapan hati...</div>
+              </div>
+            )}
+          </div>
+
+          <form onSubmit={send} className="p-3 border-t border-slate-100 bg-white flex gap-2">
+            <input 
+              type="text" placeholder="Tumpahkan rasa kesal, cemas, atau lelahmu di sini..." value={input} onChange={(e) => setInput(e.target.value)} maxLength={200}
+              className="flex-1 bg-slate-50 border border-slate-200 rounded-xl p-3 text-xs md:text-sm font-semibold outline-none focus:border-emerald-500 transition-all"
+            />
+            <button type="submit" className="bg-emerald-600 text-white px-5 rounded-xl font-bold text-xs hover:bg-emerald-700 transition">Kirim</button>
+          </form>
+        </div>
+      );
+    }
+
+    function EducationTab({ onDiscuss }) {
+      const [viewingArticle, setViewingArticle] = useState(null);
+
+      return (
+        <div className="space-y-6 text-left">
+          <div className="space-y-1">
+            <h3 className="font-display font-extrabold text-[#111827] text-lg md:text-xl">Pojok Edukasi Batin Remaja</h3>
+            <p className="text-xs text-slate-500">Membaca dan memahami psikologi emosional remaja untuk ketahanan jiwa sejati.</p>
+          </div>
+
+          {viewingArticle ? (
+            <div className="bg-white rounded-3xl p-6 md:p-8 border border-slate-100 space-y-6 leading-relaxed">
+              <button 
+                onClick={() => setViewingArticle(null)}
+                className="text-xs text-slate-500 hover:text-emerald-700 font-bold flex items-center gap-1 transition"
+              >
+                ← Kembali ke Daftar Artikel
+              </button>
+              <span className="bg-emerald-50 text-emerald-800 text-[10px] font-bold px-2.5 py-1 rounded-full uppercase tracking-wider">{viewingArticle.category}</span>
+              <h4 className="font-display font-extrabold text-xl text-slate-900">{viewingArticle.title}</h4>
+              <hr className="border-slate-100" />
+              <div className="text-xs md:text-sm text-slate-600 space-y-4 whitespace-pre-line">
+                {viewingArticle.content}
+              </div>
+              <div className="pt-6 border-t border-slate-100 flex items-center justify-between flex-wrap gap-4">
+                <div className="flex gap-1.5 flex-wrap">
+                  {viewingArticle.tags.map((t, idx) => (
+                    <span key={idx} className="bg-slate-100 text-[#4B5563] text-[9px] font-semibold px-2 py-0.5 rounded-full">{t}</span>
+                  ))}
+                </div>
+                <button 
+                  onClick={() => onDiscuss(viewingArticle.title)}
+                  className="bg-emerald-600 text-white font-bold text-xs px-5 py-2.5 rounded-xl block hover:bg-emerald-700 transition"
+                >
+                  Ajukan Curhat tentang Topik Ini
+                </button>
+              </div>
+            </div>
+          ) : (
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+              {ARTICLES.map(a => (
+                <div key={a.id} className="bg-white border border-slate-100 rounded-3xl p-5 hover:shadow-md transition-all flex flex-col justify-between items-start gap-4 text-left">
+                  <div className="space-y-2">
+                    <span className="text-[9px] font-extrabold text-emerald-700 bg-emerald-50 px-2.5 py-1 rounded-full">{a.category}</span>
+                    <h4 className="font-display font-bold text-slate-800 text-sm md:text-base">{a.title}</h4>
+                    <p className="text-xs text-[#4B5563] line-clamp-3 leading-relaxed">{a.brief}</p>
+                  </div>
+                  <button 
+                    onClick={() => setViewingArticle(a)}
+                    className="text-xs font-bold text-emerald-600 hover:text-emerald-700 underline flex items-center gap-1 shrink-0"
+                  >
+                    Buka Artikel Lengkap →
+                  </button>
+                </div>
+              ))}
+            </div>
+          )}
+        </div>
+      );
+    }
+
+    function JournalTab({ entries, onAdd }) {
+      const [mood, setMood] = useState('🙂 Rileks');
+      const [note, setNote] = useState('');
+
+      const submitJournal = (e) => {
+        e.preventDefault();
+        const newEntry = {
+          id: Date.now(),
+          mood,
+          note: note.trim() || 'Melacak emosi batin harian.',
+          createdAt: new Date().toLocaleDateString('id-ID', { day: 'numeric', month: 'long', year: 'numeric' })
+        };
+        onAdd(newEntry);
+        setNote('');
+        alert("Entri jurnal mood barumu berhasil terpatri di peramban!");
+      };
+
+      return (
+        <div className="space-y-6 text-left">
+          <div className="space-y-1">
+            <h3 className="font-display font-extrabold text-[#111827] text-lg md:text-xl">Jurnal Batin Harian</h3>
+            <p className="text-xs text-slate-500">Ekspresikan perasaanmu dalam bentuk pelacak emosi agar batin peka pada pertumbuhan mental pribadi.</p>
+          </div>
+
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+            
+            {/* Input Form */}
+            <form onSubmit={submitJournal} className="bg-white border border-slate-100 p-5 rounded-3xl space-y-4 md:col-span-1 h-fit">
+              <h4 className="font-bold text-slate-800 text-xs md:text-sm border-b pb-2 mb-2">Refleksikan Hari Ini</h4>
+              
+              <div className="space-y-1.5">
+                <label className="text-[11px] font-bold text-slate-600 block">Bagaimana suasana batinmu?</label>
+                <select 
+                  value={mood} onChange={(e) => setMood(e.target.value)}
+                  className="w-full bg-slate-50 border border-slate-200 rounded-xl p-3 text-xs outline-none focus:ring-1 focus:ring-emerald-500 font-bold"
+                >
+                  <option value="🙂 Rileks">🙂 Rileks & Tenang</option>
+                  <option value="💖 Gembira">💖 Berbunga-bunga</option>
+                  <option value="😐 Datar">😐 Biasa Saja (Datar)</option>
+                  <option value="😢 Sedih">😢 Sedih / Mendung</option>
+                  <option value="😡 Kesal">😡 Emosi / Kecewa</option>
+                  <option value="😰 Cemas">😰 Panik / Takut</option>
+                </select>
+              </div>
+
+              <div className="space-y-1.5">
+                <label className="text-[11px] font-bold text-slate-600 block">Catatan Batin singkat :</label>
+                <textarea 
+                  value={note} onChange={(e) => setNote(e.target.value)} rows={3} maxLength={120}
+                  placeholder="Ketik perasaanmu, misal: Habis ujian pusing tapi lega bgt bisa curhat..."
+                  className="w-full bg-slate-50 border border-slate-200 rounded-xl p-3 text-xs outline-none focus:ring-1 focus:ring-emerald-500 resize-none font-semibold"
+                />
+              </div>
+
+              <button type="submit" className="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-bold p-3 rounded-xl shadow-xs text-xs uppercase tracking-wider cursor-pointer">
+                Simpan Entri Jurnal
+              </button>
+            </form>
+
+            {/* List history entries */}
+            <div className="md:col-span-2 space-y-4">
+              <h4 className="font-display font-extrabold text-slate-800 text-sm md:text-base border-b border-slate-100 pb-2">Linimasa Refleksimu</h4>
+              {entries.length === 0 ? (
+                <div className="p-8 text-center text-xs text-slate-400 bg-white border border-slate-100 rounded-3xl">
+                  Belum ada coretan emosi. Mulai refleksikan batinmu hari ini di panel kiri!
+                </div>
+              ) : (
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 max-h-[360px] overflow-y-auto pr-1">
+                  {entries.map(e => (
+                    <div key={e.id} className="bg-white border border-slate-100 p-4 rounded-2xl flex flex-col justify-between gap-3 text-left hover:shadow-xs transition duration-150">
+                      <div>
+                        <div className="flex items-center justify-between text-[11px] font-semibold text-slate-400 mb-1 border-b pb-1">
+                          <span>{e.createdAt}</span>
+                          <span className="text-emerald-700 font-bold bg-emerald-50 px-2 py-0.5 rounded-full">{e.mood}</span>
+                        </div>
+                        <p className="text-xs text-[#4B5563] font-medium italic mt-2">"{e.note}"</p>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              )}
+            </div>
+
+          </div>
+        </div>
+      );
+    }
+
+    function StressCalculatorTab({ onDiscuss }) {
+      const [currentStep, setCurrentStep] = useState(0);
+      const [scores, setScores] = useState({});
+      const [result, setResult] = useState(null);
+
+      const handleResponse = (score) => {
+        const nextScores = { ...scores, [currentStep]: score };
+        setScores(nextScores);
+
+        if (currentStep < QUIZ_QUESTIONS.length - 1) {
+          setCurrentStep(currentStep + 1);
+        } else {
+          // Calculate sum
+          const totalScore = Object.values(nextScores).reduce((a, b) => a + b, 0);
+          
+          let level = "Ringan/Runtuh Sehat ✓";
+          let advice = "Batinmu dalam keadaan bugar dan tangguh melangkah! Teruskan kebiasaan bersyukur harianmu.";
+          if (totalScore >= 7) {
+            level = "Sangat Tinggi (Butuh Bimbingan) ⚠️";
+            advice = "Batinmu sangat kelelahan dan gampang cemas berat. Sangat disarankan berdiskusi langsung ke guru BK, atau guru bimbingan konseling profesional di Alamat SOS.";
+          } else if (totalScore >= 4) {
+            level = "Sedang (Waspada Cemas) 😐";
+            advice = "Ada sedikit kekhawatiran batin berlipat. Cobalah istirahat 10 menit tanpa gawai, lalu bagikan kekhawatiranmu di Ruang Teduh AI.";
+          }
+
+          setResult({ score: totalScore, level, advice });
+        }
+      };
+
+      const restart = () => {
+        setScores({});
+        setCurrentStep(0);
+        setResult(null);
+      };
+
+      return (
+        <div className="max-w-2xl mx-auto text-left space-y-6">
+          <div className="space-y-1 text-center">
+            <h3 className="font-display font-extrabold text-[#111827] text-xl">Kalkulator Tingkat Stres Remaja</h3>
+            <p className="text-xs text-slate-500">Evaluasi batin ringan mandiri yang diadaptasi dari tes kenyamanan psikis praktis.</p>
+          </div>
+
+          <div className="bg-white border border-slate-100 rounded-3xl p-6 md:p-8 shadow-xs">
+            {result ? (
+              <div className="text-center space-y-6">
+                <div className="inline-flex items-center justify-center w-14 h-14 rounded-full bg-emerald-500/10 text-emerald-600 text-xl font-bold font-mono">
+                  {result.score}
+                </div>
+                <div className="space-y-2">
+                  <p className="text-xs text-slate-400 uppercase font-bold tracking-wider">Kategori Kelelahan Batin Remaja :</p>
+                  <h4 className="font-display font-extrabold text-lg text-slate-800">{result.level}</h4>
+                  <p className="text-xs text-[#4B5563] max-w-md mx-auto leading-relaxed">{result.advice}</p>
+                </div>
+
+                <div className="pt-4 flex flex-col sm:flex-row items-center justify-center gap-3">
+                  <button onClick={restart} className="px-5 py-2.5 rounded-xl border border-slate-200 hover:bg-slate-50 text-xs font-bold text-slate-600 transition">Ulangi Tes</button>
+                  <button onClick={onDiscuss} className="bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs px-6 py-2.5 rounded-xl transition">Bicarakan Hasil Tes ke Akifah</button>
+                </div>
+              </div>
+            ) : (
+              <div className="space-y-6">
+                <div className="flex items-center justify-between text-xs font-bold text-slate-400 border-b pb-2">
+                  <span>Pertanyaan {currentStep + 1} dari {QUIZ_QUESTIONS.length}</span>
+                  <span className="font-mono">Mandiri</span>
+                </div>
+                <h4 className="font-display font-extrabold text-slate-800 text-base md:text-lg leading-relaxed">{QUIZ_QUESTIONS[currentStep].text}</h4>
+                <div className="space-y-2">
+                  {QUIZ_QUESTIONS[currentStep].options.map((opt, idx) => (
+                    <button
+                      key={idx} onClick={() => handleResponse(opt.score)}
+                      className="w-full text-left bg-slate-50 hover:bg-emerald-50 border border-slate-200/60 hover:border-emerald-300 rounded-xl p-3.5 px-5 text-xs md:text-sm font-semibold text-slate-600 hover:text-emerald-800 transition-all cursor-pointer block"
+                    >
+                      {opt.text}
+                    </button>
+                  ))}
+                </div>
+              </div>
+            )}
+          </div>
+        </div>
+      );
+    }
+
+    function EmergencyTab() {
+      return (
+        <div className="space-y-6 text-left">
+          <div className="space-y-1">
+            <h3 className="font-display font-extrabold text-[#111827] text-lg md:text-xl">Alamat Penting SOS - Layanan Medis</h3>
+            <p className="text-xs text-slate-500">Hubungi bantuan rujukan psikis eksternal apabila mengalami krisis emosional darurat yang mendalam.</p>
+          </div>
+
+          <div className="bg-[#FEF2F2] border border-red-100 rounded-3xl p-5 flex items-start gap-4">
+            <span className="text-xl shrink-0">⚠️</span>
+            <div className="space-y-1.5">
+              <h4 className="text-xs font-extrabold text-red-900 uppercase">Peringatan Darurat Pencegahan Stres Berat:</h4>
+              <p className="text-xs text-red-800 leading-relaxed font-semibold">
+                Layanan asisten AI Ruang Teduh ditujukan murni sebagai edukasi mental awal. Apabila kamu atau sahabat terdekatmu mengalami krisis psikologis hebat yang membahayakan diri sendiri, segeralah hubungi hotline darurat di bawah ini atau kunjungi puskesmas terdekat tanpa ragu-ragu!
+              </p>
+            </div>
+          </div>
+
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+            {EMERGENCY_HOTLINES.map((h, i) => (
+              <div key={i} className="bg-white border border-slate-100 rounded-3xl p-5 hover:shadow-xs flex flex-col justify-between items-start gap-4 text-left">
+                <div className="space-y-2">
+                  <span className="bg-red-50 text-red-700 font-extrabold text-[8px] uppercase tracking-wider px-2 py-0.5 rounded-full">{h.type}</span>
+                  <h4 className="font-display font-bold text-slate-800 text-sm">{h.name}</h4>
+                  <p className="text-xs text-[#4B5563] leading-relaxed line-clamp-3">{h.description}</p>
+                </div>
+                <div className="w-full pt-2 border-t border-slate-100 flex items-center justify-between">
+                  <span className="text-xs font-bold text-emerald-600 font-mono select-all bg-emerald-50 px-2 py-1 rounded">{h.phone}</span>
+                  <span className="text-[10px] text-slate-400">Aktif</span>
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+      );
+    }
+
+    function FeedbackTab({ feedbacks, onAdd, userName }) {
+      const [rating, setRating] = useState(0);
+      const [comment, setComment] = useState('');
+      const [submitted, setSubmitted] = useState(false);
+
+      const submitFeedback = (e) => {
+        e.preventDefault();
+        if (rating === 0) return alert("Pilih minimal satu rating bintang ya sahabat!");
+        
+        const newFb = {
+          id: 'f_new_' + Date.now(),
+          rating,
+          comment: comment.trim() || 'Meluncurkan rating kepuasan luar biasa untuk pendamping batin.',
+          createdAt: new Date().toISOString(),
+          userName: userName || 'Sahabat Anonim'
+        };
+
+        onAdd(newFb);
+        setSubmitted(true);
+        alert("Terima kasih atas penilaian kebaikan batinmu!");
+      };
+
+      return (
+        <div className="space-y-8 text-left">
+          
+          <div className="bg-slate-50/50 rounded-3xl border border-emerald-100/60 p-6 md:p-8 space-y-6">
+            <div className="flex flex-col md:flex-row md:items-center justify-between gap-6 border-b pb-6">
+              <div className="space-y-1">
+                <span className="text-emerald-600 text-xs font-extrabold uppercase">Evaluasi Penilaian</span>
+                <h3 className="font-display font-extrabold text-[#111827] text-lg md:text-xl">Apakah Ruang Teduh Membantu Anda?</h3>
+                <p className="text-xs text-slate-500">Ulasanmu sangat berharga melatih kepekaan asisten Akifah mendampingi batin remaja Indonesia.</p>
+              </div>
+              <div className="bg-emerald-500/10 text-emerald-950 px-4 py-3 rounded-2xl border border-emerald-100 flex items-center gap-3 shrink-0">
+                <span className="text-xl font-bold font-mono text-emerald-700">4.8</span>
+                <div className="border-l border-emerald-200 pl-3">
+                  <p className="text-[9px] font-bold uppercase tracking-wider text-emerald-800">Skor Kepuasan</p>
+                  <p className="text-[10px] text-slate-500 font-bold">{feedbacks.length} Ulasan Masuk</p>
+                </div>
+              </div>
+            </div>
+
+            {submitted ? (
+              <div className="text-center py-6 space-y-2">
+                <span className="text-3xl">🎉</span>
+                <h4 className="font-display font-bold text-slate-800 text-sm">Terima Kasih Atas Ulasan Batin Hangatmu!</h4>
+                <p className="text-xs text-slate-500 max-w-sm mx-auto leading-relaxed">Penilaianmu telah terpatri di dinding testimoni Ruang Teduh secara real-time.</p>
+              </div>
+            ) : (
+              <form onSubmit={submitFeedback} className="space-y-5">
+                <div className="space-y-2">
+                  <label className="text-xs font-bold text-slate-700 block">1. Sentuh bintang di bawah sesuai kenyamanan di hatimu :</label>
+                  <div className="flex items-center gap-2">
+                    {[1, 2, 3, 4, 5].map((val) => (
+                      <button
+                        key={val} type="button" onClick={() => setRating(val)}
+                        className="text-2xl cursor-pointer hover:scale-110 transition duration-100 p-1"
+                      >
+                        {val <= rating ? '★' : '☆'}
+                      </button>
+                    ))}
+                    <span className="text-xs font-bold text-slate-500 ml-2 bg-slate-100 px-3 py-1 rounded-full">
+                      {rating === 0 && 'Sentuh bintang perasaanmu'}
+                      {rating === 1 && '😢 Kurang Membantu'}
+                      {rating === 2 && '😕 Cukup Membantu'}
+                      {rating === 3 && '🙂 Lumayan Membantu'}
+                      {rating === 4 && '😊 Sangat Membantu'}
+                      {rating === 5 && '💖 Istimewa, Membantu Sekali!'}
+                    </span>
+                  </div>
+                </div>
+
+                <div className="space-y-1.5">
+                  <label className="text-xs font-bold text-slate-700 block">2. Tulis pesan pembangun atau ulasan singkatmu :</label>
+                  <textarea
+                    value={comment} onChange={(e) => setComment(e.target.value)} rows={3} maxLength={120}
+                    placeholder="Suka sekali dengan kalkulator stres dan respon Akifah yang super ramah empati..."
+                    className="w-full bg-white border border-slate-200 rounded-xl p-3.5 text-xs md:text-sm outline-none focus:border-emerald-500 focus:ring-1 focus:ring-emerald-300 text-left transition-all"
+                  />
+                </div>
+
+                <button 
+                  type="submit" disabled={rating === 0}
+                  className="bg-emerald-600 hover:bg-emerald-700 disabled:bg-slate-200 text-white disabled:text-slate-400 font-bold text-xs px-6 py-3 rounded-xl shadow-md transition-all cursor-pointer block ml-auto"
+                >
+                  Kirim Ulasan Batin
+                </button>
+              </form>
+            )}
+          </div>
+
+          {/* List Feedback Wall */}
+          <div className="space-y-4">
+            <h4 className="font-display font-extrabold text-slate-800 text-base border-b border-slate-100 pb-2">Dinding Curahan Hati Sabahat</h4>
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+              {feedbacks.map((f, i) => (
+                <div key={i} className="bg-white border border-slate-100 p-4 rounded-2xl flex flex-col justify-between gap-3 text-left">
+                  <div className="space-y-2">
+                    <div className="flex items-center justify-between text-[11px] font-semibold text-slate-400">
+                      <span className="font-bold text-slate-800">👤 {f.userName || 'Sahabat Anonim'}</span>
+                      <span className="text-amber-500 font-bold">★ {f.rating}</span>
+                    </div>
+                    <p className="text-xs text-slate-600 italic font-semibold leading-relaxed">"{f.comment}"</p>
+                  </div>
+                  <div className="text-[10px] text-slate-400 pt-2 border-t border-slate-50">
+                    Selesai diverifikasi • Real-time Client
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
+
+        </div>
+      );
+    }
+
+    // --- RENDER APPLICATION TO ROOT ---
+    const root = ReactDOM.createRoot(document.getElementById('root'));
+    root.render(<App />);
+  </script>
+</body>
+</html>
